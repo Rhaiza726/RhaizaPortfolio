@@ -1,0 +1,3 @@
+Options -Indexes
+RewriteEngine On
+RewriteRule ^(?:\.git|database|deploy|release|scripts|\.qa|dist)(?:/|$) - [F,L,NC]
