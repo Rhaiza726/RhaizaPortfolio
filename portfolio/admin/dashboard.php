@@ -147,7 +147,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->prepare('DELETE FROM portfolio_messages WHERE id = ?')->execute([$id]);
         } elseif ($tab === 'account') {
             $stmt = $pdo->prepare('SELECT password_hash FROM admin_users WHERE id = ?');
-            $stmt->execute([$_SESSION['admin_id']]);
+            $stmt->execute([$_SESSION[PORTFOLIO_ADMIN_KEY]]);
             $existing = $stmt->fetchColumn();
             $current = $_POST['current_password'] ?? null;
             $next = $_POST['new_password'] ?? null;
@@ -159,7 +159,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new InvalidArgumentException('Enter matching passwords between 8 and 72 bytes.');
             }
             $stmt = $pdo->prepare('UPDATE admin_users SET password_hash = ? WHERE id = ? AND BINARY password_hash = ?');
-            $stmt->execute([password_hash($next, PASSWORD_DEFAULT), $_SESSION['admin_id'], $existing]);
+            $stmt->execute([password_hash($next, PASSWORD_DEFAULT), $_SESSION[PORTFOLIO_ADMIN_KEY], $existing]);
             if ($stmt->rowCount() !== 1) {
                 throw new InvalidArgumentException('The password changed in another session. Try again.');
             }

@@ -1,0 +1,1722 @@
+{
+  "info": {
+    "name": "Portfolio",
+    "description": "Run once in order in Postman Desktop. Local uses http://localhost/rhai_portfolio_test/ for all 30 requests. Enable isolated tests and supply a disposable login locally for the last 22. Production supports only eight GET checks. Keep redirects and automatic cookies disabled. See docs/postman.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Public GET checks",
+      "item": [
+        {
+          "name": "Homepage and contact form",
+          "protocolProfileBehavior": {
+            "followRedirects": false,
+            "disableCookies": true
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const root=pm.environment.get(\"baseUrl\");",
+                  "if(![\"http://localhost/rhai_portfolio_test/\",\"https://rhaizaport.gt.tc/\"].includes(root)) pm.execution.skipRequest();",
+                  "pm.variables.set(\"appRoot\",root);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables, h=k=>pm.response.headers.get(k), body=pm.response.text();",
+                  "pm.test(\"Homepage and contact form\",()=>{",
+                  "pm.response.to.have.status(200);",
+                  "",
+                  "pm.expect(body.includes(\"aria-label=\\\"Contact form\\\"\")).to.eql(true);const match=body.match(/name=\"csrf\" value=\"([a-f0-9]{64})\"/); pm.expect(!!match,\"CSRF field\").to.eql(true);const cookie=(h(\"Set-Cookie\")||\"\").match(/^PHPSESSID=([^;]+)/); pm.expect(!!cookie,\"PHP session\").to.eql(true);for(const key of [\"sender\",\"email\",\"website\",\"message\"]) pm.expect(body.includes('name=\"'+key+'\"')).to.eql(true);",
+                  "",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{appRoot}}",
+            "header": []
+          }
+        },
+        {
+          "name": "Resume PDF or HTML",
+          "protocolProfileBehavior": {
+            "followRedirects": false,
+            "disableCookies": true
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const root=pm.environment.get(\"baseUrl\");",
+                  "if(![\"http://localhost/rhai_portfolio_test/\",\"https://rhaizaport.gt.tc/\"].includes(root)) pm.execution.skipRequest();",
+                  "pm.variables.set(\"appRoot\",root);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables, h=k=>pm.response.headers.get(k), body=pm.response.text();",
+                  "pm.test(\"Resume PDF or HTML\",()=>{",
+                  "pm.response.to.have.status(200);",
+                  "",
+                  "pm.expect(h(\"X-Content-Type-Options\")).to.eql(\"nosniff\");",
+                  "if(h(\"Content-Type\").includes(\"application/pdf\")){",
+                  "pm.expect(h(\"Content-Disposition\")).to.eql('attachment; filename=\"RhaiWeb-Resume.pdf\"');",
+                  "pm.expect(body.startsWith(\"%PDF-\")).to.eql(true);",
+                  "}else{pm.expect(h(\"Content-Type\")).to.include(\"text/html\");pm.expect(body.includes(\"| Résumé</title>\")).to.eql(true);}",
+                  "",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{appRoot}}resume.php",
+            "header": []
+          }
+        },
+        {
+          "name": "Login form",
+          "protocolProfileBehavior": {
+            "followRedirects": false,
+            "disableCookies": true
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const root=pm.environment.get(\"baseUrl\");",
+                  "if(![\"http://localhost/rhai_portfolio_test/\",\"https://rhaizaport.gt.tc/\"].includes(root)) pm.execution.skipRequest();",
+                  "pm.variables.set(\"appRoot\",root);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables, h=k=>pm.response.headers.get(k), body=pm.response.text();",
+                  "pm.test(\"Login form\",()=>{",
+                  "pm.response.to.have.status(200);",
+                  "",
+                  "pm.expect(body.includes(\"<h1>Admin Login</h1>\")).to.eql(true);const match=body.match(/name=\"csrf\" value=\"([a-f0-9]{64})\"/); pm.expect(!!match,\"CSRF field\").to.eql(true);pm.expect(h(\"Cache-Control\")).to.include(\"no-store\");",
+                  "",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{appRoot}}admin/login.php",
+            "header": []
+          }
+        },
+        {
+          "name": "Anonymous dashboard",
+          "protocolProfileBehavior": {
+            "followRedirects": false,
+            "disableCookies": true
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const root=pm.environment.get(\"baseUrl\");",
+                  "if(![\"http://localhost/rhai_portfolio_test/\",\"https://rhaizaport.gt.tc/\"].includes(root)) pm.execution.skipRequest();",
+                  "pm.variables.set(\"appRoot\",root);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables, h=k=>pm.response.headers.get(k), body=pm.response.text();",
+                  "pm.test(\"Anonymous dashboard\",()=>{",
+                  "pm.response.to.have.status(302);",
+                  "",
+                  "pm.expect(h(\"Location\")).to.eql(\"login.php\");",
+                  "",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{appRoot}}admin/dashboard.php",
+            "header": []
+          }
+        },
+        {
+          "name": "Anonymous logout",
+          "protocolProfileBehavior": {
+            "followRedirects": false,
+            "disableCookies": true
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const root=pm.environment.get(\"baseUrl\");",
+                  "if(![\"http://localhost/rhai_portfolio_test/\",\"https://rhaizaport.gt.tc/\"].includes(root)) pm.execution.skipRequest();",
+                  "pm.variables.set(\"appRoot\",root);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables, h=k=>pm.response.headers.get(k), body=pm.response.text();",
+                  "pm.test(\"Anonymous logout\",()=>{",
+                  "pm.response.to.have.status(302);",
+                  "",
+                  "pm.expect(h(\"Location\")).to.eql(\"login.php\");",
+                  "",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{appRoot}}admin/logout.php",
+            "header": []
+          }
+        },
+        {
+          "name": "Apache denies config.php",
+          "protocolProfileBehavior": {
+            "followRedirects": false,
+            "disableCookies": true
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const root=pm.environment.get(\"baseUrl\");",
+                  "if(![\"http://localhost/rhai_portfolio_test/\",\"https://rhaizaport.gt.tc/\"].includes(root)) pm.execution.skipRequest();",
+                  "pm.variables.set(\"appRoot\",root);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables, h=k=>pm.response.headers.get(k), body=pm.response.text();",
+                  "pm.test(\"Apache denies config.php\",()=>{",
+                  "pm.response.to.have.status(403);",
+                  "",
+                  "pm.expect(/DB_PASS|DB_USER|<\\?php|CREATE TABLE/i.test(body)).to.eql(false);",
+                  "",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{appRoot}}config.php",
+            "header": []
+          }
+        },
+        {
+          "name": "Apache denies includes/db.php",
+          "protocolProfileBehavior": {
+            "followRedirects": false,
+            "disableCookies": true
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const root=pm.environment.get(\"baseUrl\");",
+                  "if(![\"http://localhost/rhai_portfolio_test/\",\"https://rhaizaport.gt.tc/\"].includes(root)) pm.execution.skipRequest();",
+                  "pm.variables.set(\"appRoot\",root);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables, h=k=>pm.response.headers.get(k), body=pm.response.text();",
+                  "pm.test(\"Apache denies includes/db.php\",()=>{",
+                  "pm.response.to.have.status(403);",
+                  "",
+                  "pm.expect(/DB_PASS|DB_USER|<\\?php|CREATE TABLE/i.test(body)).to.eql(false);",
+                  "",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{appRoot}}includes/db.php",
+            "header": []
+          }
+        },
+        {
+          "name": "Apache denies storage/upgrade.sql",
+          "protocolProfileBehavior": {
+            "followRedirects": false,
+            "disableCookies": true
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const root=pm.environment.get(\"baseUrl\");",
+                  "if(![\"http://localhost/rhai_portfolio_test/\",\"https://rhaizaport.gt.tc/\"].includes(root)) pm.execution.skipRequest();",
+                  "pm.variables.set(\"appRoot\",root);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables, h=k=>pm.response.headers.get(k), body=pm.response.text();",
+                  "pm.test(\"Apache denies storage/upgrade.sql\",()=>{",
+                  "pm.response.to.have.status(403);",
+                  "",
+                  "pm.expect(/DB_PASS|DB_USER|<\\?php|CREATE TABLE/i.test(body)).to.eql(false);",
+                  "",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{appRoot}}storage/upgrade.sql",
+            "header": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Isolated local database only",
+      "item": [
+        {
+          "name": "Check test configuration and start session",
+          "protocolProfileBehavior": {
+            "followRedirects": false,
+            "disableCookies": true
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables;",
+                  "if(pm.environment.get(\"baseUrl\")!==\"http://localhost/rhai_portfolio_test/\" || pm.environment.get(\"enableIsolatedTests\")!==\"true\") pm.execution.skipRequest();",
+                  "if(!pm.environment.get(\"adminUsername\") || !pm.environment.get(\"adminPassword\")) throw Error(\"Set disposable admin credentials\");",
+                  "v.set(\"tag\",\"Postman-\"+v.replaceIn(\"{{$guid}}\"));",
+                  "v.set(\"ready\",false);",
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables, h=k=>pm.response.headers.get(k), body=pm.response.text();",
+                  "pm.test(\"Check test configuration and start session\",()=>{",
+                  "pm.response.to.have.status(200);",
+                  "pm.expect(h(\"X-Portfolio-Test\")).to.eql(\"portfolio_postman\");",
+                  "const cookie=(h(\"Set-Cookie\")||\"\").match(/^PHPSESSID=([^;]+)/); pm.expect(!!cookie,\"PHP session\").to.eql(true);const match=body.match(/name=\"csrf\" value=\"([a-f0-9]{64})\"/); pm.expect(!!match,\"CSRF field\").to.eql(true);v.set(\"sid\",cookie[1]); v.set(\"token\",match[1]);",
+                  "v.set(\"ready\",true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "http://localhost/rhai_portfolio_test/",
+            "header": []
+          }
+        },
+        {
+          "name": "Contact rejects forged token",
+          "protocolProfileBehavior": {
+            "followRedirects": false,
+            "disableCookies": true
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables;",
+                  "if(pm.environment.get(\"baseUrl\")!==\"http://localhost/rhai_portfolio_test/\" || pm.environment.get(\"enableIsolatedTests\")!==\"true\") pm.execution.skipRequest();",
+                  "if(!pm.environment.get(\"adminUsername\") || !pm.environment.get(\"adminPassword\")) throw Error(\"Set disposable admin credentials\");",
+                  "if(v.get(\"ready\")!==true || !v.get(\"sid\") || !v.get(\"token\")) pm.execution.skipRequest();",
+                  "v.set(\"ready\",false);",
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables, h=k=>pm.response.headers.get(k), body=pm.response.text();",
+                  "pm.test(\"Contact rejects forged token\",()=>{",
+                  "pm.response.to.have.status(403);",
+                  "pm.expect(h(\"X-Portfolio-Test\")).to.eql(\"portfolio_postman\");",
+                  "pm.expect(body.includes(\"This form expired. Reload the page and try again.\")).to.eql(true);",
+                  "v.set(\"ready\",true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://localhost/rhai_portfolio_test/",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "PHPSESSID={{sid}}"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrf",
+                  "value": "invalid",
+                  "type": "text"
+                },
+                {
+                  "key": "sender",
+                  "value": "{{tag}}",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "qa@example.invalid",
+                  "type": "text"
+                },
+                {
+                  "key": "message",
+                  "value": "Inbox {{tag}}",
+                  "type": "text"
+                },
+                {
+                  "key": "website",
+                  "value": "",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Whitespace-only sender",
+          "protocolProfileBehavior": {
+            "followRedirects": false,
+            "disableCookies": true
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables;",
+                  "if(pm.environment.get(\"baseUrl\")!==\"http://localhost/rhai_portfolio_test/\" || pm.environment.get(\"enableIsolatedTests\")!==\"true\") pm.execution.skipRequest();",
+                  "if(!pm.environment.get(\"adminUsername\") || !pm.environment.get(\"adminPassword\")) throw Error(\"Set disposable admin credentials\");",
+                  "if(v.get(\"ready\")!==true || !v.get(\"sid\") || !v.get(\"token\")) pm.execution.skipRequest();",
+                  "v.set(\"ready\",false);",
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables, h=k=>pm.response.headers.get(k), body=pm.response.text();",
+                  "pm.test(\"Whitespace-only sender\",()=>{",
+                  "pm.response.to.have.status(422);",
+                  "pm.expect(h(\"X-Portfolio-Test\")).to.eql(\"portfolio_postman\");",
+                  "pm.expect(body.includes(\"Enter your name, a valid email, and a message between 10 and 3,000 characters.\")).to.eql(true);",
+                  "v.set(\"ready\",true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://localhost/rhai_portfolio_test/",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "PHPSESSID={{sid}}"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrf",
+                  "value": "{{token}}",
+                  "type": "text"
+                },
+                {
+                  "key": "sender",
+                  "value": " ",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "qa@example.invalid",
+                  "type": "text"
+                },
+                {
+                  "key": "message",
+                  "value": "Inbox {{tag}}",
+                  "type": "text"
+                },
+                {
+                  "key": "website",
+                  "value": "",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Invalid email length 7",
+          "protocolProfileBehavior": {
+            "followRedirects": false,
+            "disableCookies": true
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables;",
+                  "if(pm.environment.get(\"baseUrl\")!==\"http://localhost/rhai_portfolio_test/\" || pm.environment.get(\"enableIsolatedTests\")!==\"true\") pm.execution.skipRequest();",
+                  "if(!pm.environment.get(\"adminUsername\") || !pm.environment.get(\"adminPassword\")) throw Error(\"Set disposable admin credentials\");",
+                  "if(v.get(\"ready\")!==true || !v.get(\"sid\") || !v.get(\"token\")) pm.execution.skipRequest();",
+                  "v.set(\"ready\",false);",
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables, h=k=>pm.response.headers.get(k), body=pm.response.text();",
+                  "pm.test(\"Invalid email length 7\",()=>{",
+                  "pm.response.to.have.status(422);",
+                  "pm.expect(h(\"X-Portfolio-Test\")).to.eql(\"portfolio_postman\");",
+                  "pm.expect(body.includes(\"Enter your name, a valid email, and a message between 10 and 3,000 characters.\")).to.eql(true);",
+                  "v.set(\"ready\",true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://localhost/rhai_portfolio_test/",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "PHPSESSID={{sid}}"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrf",
+                  "value": "{{token}}",
+                  "type": "text"
+                },
+                {
+                  "key": "sender",
+                  "value": "{{tag}}",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "invalid",
+                  "type": "text"
+                },
+                {
+                  "key": "message",
+                  "value": "Inbox {{tag}}",
+                  "type": "text"
+                },
+                {
+                  "key": "website",
+                  "value": "",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Invalid message length 9",
+          "protocolProfileBehavior": {
+            "followRedirects": false,
+            "disableCookies": true
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables;",
+                  "if(pm.environment.get(\"baseUrl\")!==\"http://localhost/rhai_portfolio_test/\" || pm.environment.get(\"enableIsolatedTests\")!==\"true\") pm.execution.skipRequest();",
+                  "if(!pm.environment.get(\"adminUsername\") || !pm.environment.get(\"adminPassword\")) throw Error(\"Set disposable admin credentials\");",
+                  "if(v.get(\"ready\")!==true || !v.get(\"sid\") || !v.get(\"token\")) pm.execution.skipRequest();",
+                  "v.set(\"ready\",false);",
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables, h=k=>pm.response.headers.get(k), body=pm.response.text();",
+                  "pm.test(\"Invalid message length 9\",()=>{",
+                  "pm.response.to.have.status(422);",
+                  "pm.expect(h(\"X-Portfolio-Test\")).to.eql(\"portfolio_postman\");",
+                  "pm.expect(body.includes(\"Enter your name, a valid email, and a message between 10 and 3,000 characters.\")).to.eql(true);",
+                  "v.set(\"ready\",true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://localhost/rhai_portfolio_test/",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "PHPSESSID={{sid}}"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrf",
+                  "value": "{{token}}",
+                  "type": "text"
+                },
+                {
+                  "key": "sender",
+                  "value": "{{tag}}",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "qa@example.invalid",
+                  "type": "text"
+                },
+                {
+                  "key": "message",
+                  "value": "123456789",
+                  "type": "text"
+                },
+                {
+                  "key": "website",
+                  "value": "",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Invalid message length 3001",
+          "protocolProfileBehavior": {
+            "followRedirects": false,
+            "disableCookies": true
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables;",
+                  "if(pm.environment.get(\"baseUrl\")!==\"http://localhost/rhai_portfolio_test/\" || pm.environment.get(\"enableIsolatedTests\")!==\"true\") pm.execution.skipRequest();",
+                  "if(!pm.environment.get(\"adminUsername\") || !pm.environment.get(\"adminPassword\")) throw Error(\"Set disposable admin credentials\");",
+                  "if(v.get(\"ready\")!==true || !v.get(\"sid\") || !v.get(\"token\")) pm.execution.skipRequest();",
+                  "v.set(\"ready\",false);",
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables, h=k=>pm.response.headers.get(k), body=pm.response.text();",
+                  "pm.test(\"Invalid message length 3001\",()=>{",
+                  "pm.response.to.have.status(422);",
+                  "pm.expect(h(\"X-Portfolio-Test\")).to.eql(\"portfolio_postman\");",
+                  "pm.expect(body.includes(\"Enter your name, a valid email, and a message between 10 and 3,000 characters.\")).to.eql(true);",
+                  "v.set(\"ready\",true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://localhost/rhai_portfolio_test/",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "PHPSESSID={{sid}}"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrf",
+                  "value": "{{token}}",
+                  "type": "text"
+                },
+                {
+                  "key": "sender",
+                  "value": "{{tag}}",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "qa@example.invalid",
+                  "type": "text"
+                },
+                {
+                  "key": "message",
+                  "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+                  "type": "text"
+                },
+                {
+                  "key": "website",
+                  "value": "",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Submit unique message",
+          "protocolProfileBehavior": {
+            "followRedirects": false,
+            "disableCookies": true
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables;",
+                  "if(pm.environment.get(\"baseUrl\")!==\"http://localhost/rhai_portfolio_test/\" || pm.environment.get(\"enableIsolatedTests\")!==\"true\") pm.execution.skipRequest();",
+                  "if(!pm.environment.get(\"adminUsername\") || !pm.environment.get(\"adminPassword\")) throw Error(\"Set disposable admin credentials\");",
+                  "if(v.get(\"ready\")!==true || !v.get(\"sid\") || !v.get(\"token\")) pm.execution.skipRequest();",
+                  "v.set(\"ready\",false);",
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables, h=k=>pm.response.headers.get(k), body=pm.response.text();",
+                  "pm.test(\"Submit unique message\",()=>{",
+                  "pm.response.to.have.status(303);",
+                  "pm.expect(h(\"X-Portfolio-Test\")).to.eql(\"portfolio_postman\");",
+                  "pm.expect(h(\"Location\")).to.eql(\"./#contact\");",
+                  "v.set(\"ready\",true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://localhost/rhai_portfolio_test/",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "PHPSESSID={{sid}}"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrf",
+                  "value": "{{token}}",
+                  "type": "text"
+                },
+                {
+                  "key": "sender",
+                  "value": "{{tag}}",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "qa@example.invalid",
+                  "type": "text"
+                },
+                {
+                  "key": "message",
+                  "value": "Inbox {{tag}}",
+                  "type": "text"
+                },
+                {
+                  "key": "website",
+                  "value": "",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Confirm success flash",
+          "protocolProfileBehavior": {
+            "followRedirects": false,
+            "disableCookies": true
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables;",
+                  "if(pm.environment.get(\"baseUrl\")!==\"http://localhost/rhai_portfolio_test/\" || pm.environment.get(\"enableIsolatedTests\")!==\"true\") pm.execution.skipRequest();",
+                  "if(!pm.environment.get(\"adminUsername\") || !pm.environment.get(\"adminPassword\")) throw Error(\"Set disposable admin credentials\");",
+                  "if(v.get(\"ready\")!==true || !v.get(\"sid\") || !v.get(\"token\")) pm.execution.skipRequest();",
+                  "v.set(\"ready\",false);",
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables, h=k=>pm.response.headers.get(k), body=pm.response.text();",
+                  "pm.test(\"Confirm success flash\",()=>{",
+                  "pm.response.to.have.status(200);",
+                  "pm.expect(h(\"X-Portfolio-Test\")).to.eql(\"portfolio_postman\");",
+                  "pm.expect(body.includes(\"Your message was received.\")).to.eql(true);",
+                  "v.set(\"ready\",true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "http://localhost/rhai_portfolio_test/",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "PHPSESSID={{sid}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Reject immediate repeat",
+          "protocolProfileBehavior": {
+            "followRedirects": false,
+            "disableCookies": true
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables;",
+                  "if(pm.environment.get(\"baseUrl\")!==\"http://localhost/rhai_portfolio_test/\" || pm.environment.get(\"enableIsolatedTests\")!==\"true\") pm.execution.skipRequest();",
+                  "if(!pm.environment.get(\"adminUsername\") || !pm.environment.get(\"adminPassword\")) throw Error(\"Set disposable admin credentials\");",
+                  "if(v.get(\"ready\")!==true || !v.get(\"sid\") || !v.get(\"token\")) pm.execution.skipRequest();",
+                  "v.set(\"ready\",false);",
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables, h=k=>pm.response.headers.get(k), body=pm.response.text();",
+                  "pm.test(\"Reject immediate repeat\",()=>{",
+                  "pm.response.to.have.status(429);",
+                  "pm.expect(h(\"X-Portfolio-Test\")).to.eql(\"portfolio_postman\");",
+                  "pm.expect(body.includes(\"Please wait a moment before sending another message.\")).to.eql(true);",
+                  "v.set(\"ready\",true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://localhost/rhai_portfolio_test/",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "PHPSESSID={{sid}}"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrf",
+                  "value": "{{token}}",
+                  "type": "text"
+                },
+                {
+                  "key": "sender",
+                  "value": "{{tag}}",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "qa@example.invalid",
+                  "type": "text"
+                },
+                {
+                  "key": "message",
+                  "value": "Inbox {{tag}}",
+                  "type": "text"
+                },
+                {
+                  "key": "website",
+                  "value": "",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login shares session",
+          "protocolProfileBehavior": {
+            "followRedirects": false,
+            "disableCookies": true
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables;",
+                  "if(pm.environment.get(\"baseUrl\")!==\"http://localhost/rhai_portfolio_test/\" || pm.environment.get(\"enableIsolatedTests\")!==\"true\") pm.execution.skipRequest();",
+                  "if(!pm.environment.get(\"adminUsername\") || !pm.environment.get(\"adminPassword\")) throw Error(\"Set disposable admin credentials\");",
+                  "if(v.get(\"ready\")!==true || !v.get(\"sid\") || !v.get(\"token\")) pm.execution.skipRequest();",
+                  "v.set(\"ready\",false);",
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables, h=k=>pm.response.headers.get(k), body=pm.response.text();",
+                  "pm.test(\"Login shares session\",()=>{",
+                  "pm.response.to.have.status(200);",
+                  "pm.expect(h(\"X-Portfolio-Test\")).to.eql(\"portfolio_postman\");",
+                  "const match=body.match(/name=\"csrf\" value=\"([a-f0-9]{64})\"/); pm.expect(!!match,\"CSRF field\").to.eql(true);pm.expect(match[1]===v.get(\"token\")).to.eql(true);",
+                  "v.set(\"ready\",true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "http://localhost/rhai_portfolio_test/admin/login.php",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "PHPSESSID={{sid}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Login requires token",
+          "protocolProfileBehavior": {
+            "followRedirects": false,
+            "disableCookies": true
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables;",
+                  "if(pm.environment.get(\"baseUrl\")!==\"http://localhost/rhai_portfolio_test/\" || pm.environment.get(\"enableIsolatedTests\")!==\"true\") pm.execution.skipRequest();",
+                  "if(!pm.environment.get(\"adminUsername\") || !pm.environment.get(\"adminPassword\")) throw Error(\"Set disposable admin credentials\");",
+                  "if(v.get(\"ready\")!==true || !v.get(\"sid\") || !v.get(\"token\")) pm.execution.skipRequest();",
+                  "v.set(\"ready\",false);",
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables, h=k=>pm.response.headers.get(k), body=pm.response.text();",
+                  "pm.test(\"Login requires token\",()=>{",
+                  "pm.response.to.have.status(403);",
+                  "pm.expect(h(\"X-Portfolio-Test\")).to.eql(\"portfolio_postman\");",
+                  "pm.expect(body.includes(\"This form expired. Reload the page and try again.\")).to.eql(true);",
+                  "v.set(\"ready\",true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://localhost/rhai_portfolio_test/admin/login.php",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "PHPSESSID={{sid}}"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Unknown user",
+          "protocolProfileBehavior": {
+            "followRedirects": false,
+            "disableCookies": true
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables;",
+                  "if(pm.environment.get(\"baseUrl\")!==\"http://localhost/rhai_portfolio_test/\" || pm.environment.get(\"enableIsolatedTests\")!==\"true\") pm.execution.skipRequest();",
+                  "if(!pm.environment.get(\"adminUsername\") || !pm.environment.get(\"adminPassword\")) throw Error(\"Set disposable admin credentials\");",
+                  "if(v.get(\"ready\")!==true || !v.get(\"sid\") || !v.get(\"token\")) pm.execution.skipRequest();",
+                  "v.set(\"ready\",false);",
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables, h=k=>pm.response.headers.get(k), body=pm.response.text();",
+                  "pm.test(\"Unknown user\",()=>{",
+                  "pm.response.to.have.status(401);",
+                  "pm.expect(h(\"X-Portfolio-Test\")).to.eql(\"portfolio_postman\");",
+                  "pm.expect(body.includes(\"Invalid username or password.\")).to.eql(true);",
+                  "v.set(\"ready\",true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://localhost/rhai_portfolio_test/admin/login.php",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "PHPSESSID={{sid}}"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "{{tag}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{tag}}",
+                  "type": "text"
+                },
+                {
+                  "key": "csrf",
+                  "value": "{{token}}",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Blank username",
+          "protocolProfileBehavior": {
+            "followRedirects": false,
+            "disableCookies": true
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables;",
+                  "if(pm.environment.get(\"baseUrl\")!==\"http://localhost/rhai_portfolio_test/\" || pm.environment.get(\"enableIsolatedTests\")!==\"true\") pm.execution.skipRequest();",
+                  "if(!pm.environment.get(\"adminUsername\") || !pm.environment.get(\"adminPassword\")) throw Error(\"Set disposable admin credentials\");",
+                  "if(v.get(\"ready\")!==true || !v.get(\"sid\") || !v.get(\"token\")) pm.execution.skipRequest();",
+                  "v.set(\"ready\",false);",
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables, h=k=>pm.response.headers.get(k), body=pm.response.text();",
+                  "pm.test(\"Blank username\",()=>{",
+                  "pm.response.to.have.status(401);",
+                  "pm.expect(h(\"X-Portfolio-Test\")).to.eql(\"portfolio_postman\");",
+                  "pm.expect(body.includes(\"Invalid username or password.\")).to.eql(true);",
+                  "v.set(\"ready\",true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://localhost/rhai_portfolio_test/admin/login.php",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "PHPSESSID={{sid}}"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{tag}}",
+                  "type": "text"
+                },
+                {
+                  "key": "csrf",
+                  "value": "{{token}}",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Username exceeds 50",
+          "protocolProfileBehavior": {
+            "followRedirects": false,
+            "disableCookies": true
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables;",
+                  "if(pm.environment.get(\"baseUrl\")!==\"http://localhost/rhai_portfolio_test/\" || pm.environment.get(\"enableIsolatedTests\")!==\"true\") pm.execution.skipRequest();",
+                  "if(!pm.environment.get(\"adminUsername\") || !pm.environment.get(\"adminPassword\")) throw Error(\"Set disposable admin credentials\");",
+                  "if(v.get(\"ready\")!==true || !v.get(\"sid\") || !v.get(\"token\")) pm.execution.skipRequest();",
+                  "v.set(\"ready\",false);",
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables, h=k=>pm.response.headers.get(k), body=pm.response.text();",
+                  "pm.test(\"Username exceeds 50\",()=>{",
+                  "pm.response.to.have.status(401);",
+                  "pm.expect(h(\"X-Portfolio-Test\")).to.eql(\"portfolio_postman\");",
+                  "pm.expect(body.includes(\"Invalid username or password.\")).to.eql(true);",
+                  "v.set(\"ready\",true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://localhost/rhai_portfolio_test/admin/login.php",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "PHPSESSID={{sid}}"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{tag}}",
+                  "type": "text"
+                },
+                {
+                  "key": "csrf",
+                  "value": "{{token}}",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Failed login leaves dashboard private",
+          "protocolProfileBehavior": {
+            "followRedirects": false,
+            "disableCookies": true
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables;",
+                  "if(pm.environment.get(\"baseUrl\")!==\"http://localhost/rhai_portfolio_test/\" || pm.environment.get(\"enableIsolatedTests\")!==\"true\") pm.execution.skipRequest();",
+                  "if(!pm.environment.get(\"adminUsername\") || !pm.environment.get(\"adminPassword\")) throw Error(\"Set disposable admin credentials\");",
+                  "if(v.get(\"ready\")!==true || !v.get(\"sid\") || !v.get(\"token\")) pm.execution.skipRequest();",
+                  "v.set(\"ready\",false);",
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables, h=k=>pm.response.headers.get(k), body=pm.response.text();",
+                  "pm.test(\"Failed login leaves dashboard private\",()=>{",
+                  "pm.response.to.have.status(302);",
+                  "pm.expect(h(\"X-Portfolio-Test\")).to.eql(\"portfolio_postman\");",
+                  "pm.expect(h(\"Location\")).to.eql(\"login.php\");",
+                  "v.set(\"ready\",true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "http://localhost/rhai_portfolio_test/admin/dashboard.php",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "PHPSESSID={{sid}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Login rotates session",
+          "protocolProfileBehavior": {
+            "followRedirects": false,
+            "disableCookies": true
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables;",
+                  "if(pm.environment.get(\"baseUrl\")!==\"http://localhost/rhai_portfolio_test/\" || pm.environment.get(\"enableIsolatedTests\")!==\"true\") pm.execution.skipRequest();",
+                  "if(!pm.environment.get(\"adminUsername\") || !pm.environment.get(\"adminPassword\")) throw Error(\"Set disposable admin credentials\");",
+                  "if(v.get(\"ready\")!==true || !v.get(\"sid\") || !v.get(\"token\")) pm.execution.skipRequest();",
+                  "v.set(\"ready\",false);",
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables, h=k=>pm.response.headers.get(k), body=pm.response.text();",
+                  "pm.test(\"Login rotates session\",()=>{",
+                  "pm.response.to.have.status(303);",
+                  "pm.expect(h(\"X-Portfolio-Test\")).to.eql(\"portfolio_postman\");",
+                  "pm.expect(h(\"Location\")).to.eql(\"dashboard.php\");const cookie=(h(\"Set-Cookie\")||\"\").match(/^PHPSESSID=([^;]+)/); pm.expect(!!cookie,\"PHP session\").to.eql(true);pm.expect(cookie[1]!==v.get(\"sid\")).to.eql(true); v.set(\"sid\",cookie[1]);",
+                  "v.set(\"ready\",true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://localhost/rhai_portfolio_test/admin/login.php",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "PHPSESSID={{sid}}"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "{{adminUsername}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}",
+                  "type": "text"
+                },
+                {
+                  "key": "csrf",
+                  "value": "{{token}}",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Dashboard rotates token",
+          "protocolProfileBehavior": {
+            "followRedirects": false,
+            "disableCookies": true
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables;",
+                  "if(pm.environment.get(\"baseUrl\")!==\"http://localhost/rhai_portfolio_test/\" || pm.environment.get(\"enableIsolatedTests\")!==\"true\") pm.execution.skipRequest();",
+                  "if(!pm.environment.get(\"adminUsername\") || !pm.environment.get(\"adminPassword\")) throw Error(\"Set disposable admin credentials\");",
+                  "if(v.get(\"ready\")!==true || !v.get(\"sid\") || !v.get(\"token\")) pm.execution.skipRequest();",
+                  "v.set(\"ready\",false);",
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables, h=k=>pm.response.headers.get(k), body=pm.response.text();",
+                  "pm.test(\"Dashboard rotates token\",()=>{",
+                  "pm.response.to.have.status(200);",
+                  "pm.expect(h(\"X-Portfolio-Test\")).to.eql(\"portfolio_postman\");",
+                  "pm.expect(body.includes(\"<h1>Overview</h1>\")).to.eql(true);const match=body.match(/name=\"csrf\" value=\"([a-f0-9]{64})\"/); pm.expect(!!match,\"CSRF field\").to.eql(true);pm.expect(match[1]!==v.get(\"token\")).to.eql(true); v.set(\"oldToken\",v.get(\"token\")); v.set(\"token\",match[1]);",
+                  "v.set(\"ready\",true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "http://localhost/rhai_portfolio_test/admin/dashboard.php",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "PHPSESSID={{sid}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Inbox contains exactly one saved message",
+          "protocolProfileBehavior": {
+            "followRedirects": false,
+            "disableCookies": true
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables;",
+                  "if(pm.environment.get(\"baseUrl\")!==\"http://localhost/rhai_portfolio_test/\" || pm.environment.get(\"enableIsolatedTests\")!==\"true\") pm.execution.skipRequest();",
+                  "if(!pm.environment.get(\"adminUsername\") || !pm.environment.get(\"adminPassword\")) throw Error(\"Set disposable admin credentials\");",
+                  "if(v.get(\"ready\")!==true || !v.get(\"sid\") || !v.get(\"token\")) pm.execution.skipRequest();",
+                  "v.set(\"ready\",false);",
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables, h=k=>pm.response.headers.get(k), body=pm.response.text();",
+                  "pm.test(\"Inbox contains exactly one saved message\",()=>{",
+                  "pm.response.to.have.status(200);",
+                  "pm.expect(h(\"X-Portfolio-Test\")).to.eql(\"portfolio_postman\");",
+                  "const tag=v.get(\"tag\");",
+                  "pm.expect(body.split(\"<h2>\"+tag+\"</h2>\").length).to.eql(2);",
+                  "pm.expect(body.includes('<h2>'+tag+'</h2><p><a href=\"mailto:qa@example.invalid\">qa@example.invalid</a>')).to.eql(true);",
+                  "pm.expect(body.includes(\"<p>Inbox \"+tag+\"</p>\")).to.eql(true);",
+                  "v.set(\"ready\",true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "http://localhost/rhai_portfolio_test/admin/dashboard.php?tab=messages",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "PHPSESSID={{sid}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Logout requires POST",
+          "protocolProfileBehavior": {
+            "followRedirects": false,
+            "disableCookies": true
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables;",
+                  "if(pm.environment.get(\"baseUrl\")!==\"http://localhost/rhai_portfolio_test/\" || pm.environment.get(\"enableIsolatedTests\")!==\"true\") pm.execution.skipRequest();",
+                  "if(!pm.environment.get(\"adminUsername\") || !pm.environment.get(\"adminPassword\")) throw Error(\"Set disposable admin credentials\");",
+                  "if(v.get(\"ready\")!==true || !v.get(\"sid\") || !v.get(\"token\")) pm.execution.skipRequest();",
+                  "v.set(\"ready\",false);",
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables, h=k=>pm.response.headers.get(k), body=pm.response.text();",
+                  "pm.test(\"Logout requires POST\",()=>{",
+                  "pm.response.to.have.status(405);",
+                  "pm.expect(h(\"X-Portfolio-Test\")).to.eql(\"portfolio_postman\");",
+                  "pm.expect(h(\"Allow\")).to.eql(\"POST\");",
+                  "v.set(\"ready\",true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "http://localhost/rhai_portfolio_test/admin/logout.php",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "PHPSESSID={{sid}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Logout rejects prelogin token",
+          "protocolProfileBehavior": {
+            "followRedirects": false,
+            "disableCookies": true
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables;",
+                  "if(pm.environment.get(\"baseUrl\")!==\"http://localhost/rhai_portfolio_test/\" || pm.environment.get(\"enableIsolatedTests\")!==\"true\") pm.execution.skipRequest();",
+                  "if(!pm.environment.get(\"adminUsername\") || !pm.environment.get(\"adminPassword\")) throw Error(\"Set disposable admin credentials\");",
+                  "if(v.get(\"ready\")!==true || !v.get(\"sid\") || !v.get(\"token\")) pm.execution.skipRequest();",
+                  "v.set(\"ready\",false);",
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables, h=k=>pm.response.headers.get(k), body=pm.response.text();",
+                  "pm.test(\"Logout rejects prelogin token\",()=>{",
+                  "pm.response.to.have.status(403);",
+                  "pm.expect(h(\"X-Portfolio-Test\")).to.eql(\"portfolio_postman\");",
+                  "pm.expect(body.includes(\"This form expired. Reload the page and try again.\")).to.eql(true);",
+                  "v.set(\"ready\",true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://localhost/rhai_portfolio_test/admin/logout.php",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "PHPSESSID={{sid}}"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrf",
+                  "value": "{{oldToken}}",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Logout expires cookie",
+          "protocolProfileBehavior": {
+            "followRedirects": false,
+            "disableCookies": true
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables;",
+                  "if(pm.environment.get(\"baseUrl\")!==\"http://localhost/rhai_portfolio_test/\" || pm.environment.get(\"enableIsolatedTests\")!==\"true\") pm.execution.skipRequest();",
+                  "if(!pm.environment.get(\"adminUsername\") || !pm.environment.get(\"adminPassword\")) throw Error(\"Set disposable admin credentials\");",
+                  "if(v.get(\"ready\")!==true || !v.get(\"sid\") || !v.get(\"token\")) pm.execution.skipRequest();",
+                  "v.set(\"ready\",false);",
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables, h=k=>pm.response.headers.get(k), body=pm.response.text();",
+                  "pm.test(\"Logout expires cookie\",()=>{",
+                  "pm.response.to.have.status(303);",
+                  "pm.expect(h(\"X-Portfolio-Test\")).to.eql(\"portfolio_postman\");",
+                  "pm.expect(h(\"Location\")).to.eql(\"login.php\");pm.expect(/^PHPSESSID=.*Max-Age=0/i.test(h(\"Set-Cookie\"))).to.eql(true);",
+                  "v.set(\"ready\",true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "http://localhost/rhai_portfolio_test/admin/logout.php",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "PHPSESSID={{sid}}"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrf",
+                  "value": "{{token}}",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Destroyed session cannot reopen dashboard",
+          "protocolProfileBehavior": {
+            "followRedirects": false,
+            "disableCookies": true
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables;",
+                  "if(pm.environment.get(\"baseUrl\")!==\"http://localhost/rhai_portfolio_test/\" || pm.environment.get(\"enableIsolatedTests\")!==\"true\") pm.execution.skipRequest();",
+                  "if(!pm.environment.get(\"adminUsername\") || !pm.environment.get(\"adminPassword\")) throw Error(\"Set disposable admin credentials\");",
+                  "if(v.get(\"ready\")!==true || !v.get(\"sid\") || !v.get(\"token\")) pm.execution.skipRequest();",
+                  "v.set(\"ready\",false);",
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const v=pm.variables, h=k=>pm.response.headers.get(k), body=pm.response.text();",
+                  "pm.test(\"Destroyed session cannot reopen dashboard\",()=>{",
+                  "pm.response.to.have.status(302);",
+                  "pm.expect(h(\"X-Portfolio-Test\")).to.eql(\"portfolio_postman\");",
+                  "pm.expect(h(\"Location\")).to.eql(\"login.php\");v.unset(\"sid\");v.unset(\"token\");v.unset(\"oldToken\");v.set(\"ready\",false);",
+                  "",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "http://localhost/rhai_portfolio_test/admin/dashboard.php",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "PHPSESSID={{sid}}"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

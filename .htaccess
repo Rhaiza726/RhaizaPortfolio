@@ -1,3 +1,5 @@
 Options -Indexes
 RewriteEngine On
+DirectoryIndex index.php
+RewriteRule ^(?:\.|.*\.(?:sql|log|bak|zip|json|md|toml)$) - [F,L,NC]
 RewriteRule ^(?:\.git|database|deploy|release|scripts|\.qa|dist)(?:/|$) - [F,L,NC]

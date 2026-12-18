@@ -1,6 +1,6 @@
 <?php
 // Copy this file to config.php in the application's document root.
-define('DB_HOST', 'sqlNNN.infinityfree.com');
+define('DB_HOST', '127.0.0.1');
 define('DB_NAME', 'YOUR_DATABASE_NAME');
 define('DB_USER', 'YOUR_MYSQL_USERNAME');
 define('DB_PASS', 'YOUR_MYSQL_PASSWORD');

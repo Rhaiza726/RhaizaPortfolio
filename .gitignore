@@ -26,3 +26,17 @@
 /portfolio/assets/uploads/*
 !/portfolio/assets/uploads/.htaccess
 !/portfolio/assets/uploads/profile_3f0939d9af764aae.jpg
+
+**/config.php
+**/config.local.*
+**/*.local.*
+**/*.pfx
+**/*.p12
+**/sess_*
+**/logs/
+**/*.postman_globals.json
+**/*.postman_environment.json
+!/Portfolio-Local.postman_environment.json
+!/Portfolio-Production.postman_environment.json
+**/admin-reset.sql
+**/admin.sql

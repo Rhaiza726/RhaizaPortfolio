@@ -16,7 +16,7 @@ $photo = imageUrl($profile['photo_url']) ?? 'assets/profile.jpg';
 $email = !empty($settings['show_email']) && filter_var($profile['email'], FILTER_VALIDATE_EMAIL) ? $profile['email'] : '';
 $phone = !empty($settings['show_phone']) ? $profile['phone'] : '';
 $github = webUrl($profile['github_url']);
-$admin = !empty($_SESSION['admin_id']);
+$admin = !empty($_SESSION[PORTFOLIO_ADMIN_KEY]);
 $sent = !empty($_SESSION['contact_sent']);
 unset($_SESSION['contact_sent']);
 $error = '';

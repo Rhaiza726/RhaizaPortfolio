@@ -20,6 +20,9 @@ if (PHP_SAPI !== 'cli' && session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+// XAMPP applications on localhost can share a PHP session cookie and session files.
+define('PORTFOLIO_ADMIN_KEY', 'portfolio_admin_' . hash('sha256', __DIR__ . '|' . DB_HOST . '|' . DB_NAME));
+
 function getConnection(): PDO {
     static $pdo = null;
     if ($pdo === null) {
@@ -31,7 +34,7 @@ function getConnection(): PDO {
                 PDO::ATTR_EMULATE_PREPARES   => false, // real prepared statements
             ]);
         } catch (PDOException $e) {
-            error_log('Portfolio database connection failed: ' . $e->getMessage());
+            error_log('Portfolio database connection failed.');
             http_response_code(503);
             exit('The portfolio is temporarily unavailable.');
         }

@@ -2,7 +2,7 @@
 require_once __DIR__ . '/../includes/content.php';
 
 header('Cache-Control: no-store');
-if (!empty($_SESSION['admin_id'])) {
+if (!empty($_SESSION[PORTFOLIO_ADMIN_KEY])) {
     header('Location: dashboard.php');
     exit;
 }
@@ -17,8 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $admin = $stmt->fetch();
         if ($admin && password_verify($password, $admin['password_hash']) && session_regenerate_id(true)) {
             unset($_SESSION['csrf']);
-            $_SESSION['admin_id'] = $admin['id'];
-            $_SESSION['admin_username'] = $admin['username'];
+            $_SESSION[PORTFOLIO_ADMIN_KEY] = $admin['id'];
             header('Location: dashboard.php', true, 303);
             exit;
         }
