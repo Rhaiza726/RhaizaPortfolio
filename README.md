@@ -1,10 +1,8 @@
 # RhaiWeb | RhaizaPortfolio
 
-I'm Rhaiza Y. Alberto, a Computer Science student at Western Mindanao State University. I built RhaiWeb to share my education, projects and work experience. I wanted to update my résumé from a dashboard and learn how a PHP form connects to a MySQL database.
+I'm Rhaiza Y. Alberto, a 3rd year Computer Science student at Western Mindanao State University. I built RhaiWeb to share my education, projects and work experience. I wanted to update my résumé from a dashboard and learn how a PHP form connects to a MySQL database.
 
 ![Desktop homepage in dark mode](docs/screenshots/desktop.webp)
-
-[View the mobile screenshot](docs/screenshots/mobile.webp)
 
 ## Objectives and features
 
@@ -83,29 +81,3 @@ Import the printed SQL file into **portfolio_demo** in phpMyAdmin. It contains a
 | Dashboard | [admin/dashboard.php](http://localhost/rhai_portfolio/portfolio/admin/dashboard.php) |
 
 [The checkout root](http://localhost/rhai_portfolio/) redirects to the homepage. The dashboard redirects signed-out visitors to login. Apache must honor `.htaccess` and load `mod_rewrite`. Keep directory listings disabled. A direct request for `portfolio/config.php` should return 403. A 503 on the homepage usually means the configuration is missing or the database connection failed.
-
-## Postman Desktop
-
-Import [the collection](Portfolio.postman_collection.json), [Local](Portfolio-Local.postman_environment.json) and [Production](Portfolio-Production.postman_environment.json). Select **Portfolio-Local** and run **Public GET checks** for a quick check. Both environments default to eight read-only requests. Production has no admin variables. Hosting that requires browser JavaScript can prevent Postman from reaching PHP.
-
-For all 30 requests, follow [the isolated setup and run guide](docs/postman.md). All 30 local requests use `http://localhost/rhai_portfolio_test/` and the `portfolio_postman` database. Never use production credentials.
-
-### Postman Desktop results · 18 December 2026
-
-I ran the collection once in **Portfolio-Local**. All **30 tests passed (100%)**, with no failures, skipped tests or errors. The run took 3.472 seconds and the average response time was 27 ms.
-
-![Postman Desktop summary showing 30 passing tests](docs/screenshots/postman.png)
-
-I checked the inbox table after the run. It contained one matching test message, even though the collection submitted the form twice in quick succession. The second submission returned HTTP 429.
-
-I also checked the seven navigation links and images in Chrome at widths of 320, 390 and 1366 pixels. The mobile menu opened and closed correctly. The hosted URL returned a JavaScript browser check, so the live homepage remains unverified.
-
-## Security and limitations
-
-PHP uses prepared statements, password hashing, session-based access checks and CSRF tokens. Administrator access is scoped to the installation and database. Keep configuration, private exports, logs, session files and generated admin SQL outside Git. Only the public portrait is tracked in the uploads folder. Serve only `portfolio/` on a public host, enforce HTTPS and enable secure cookies there.
-
-The contact form stores messages in the dashboard without sending email. Its repeat limit applies per session. The starter data can differ from the screenshots because the dashboard content changes. The migration syntax targets XAMPP's MariaDB. Future improvements include login throttling, inbox pagination and automated browser tests for dashboard edits.
-
-## Author
-
-Rhaiza Y. Alberto · BS Computer Science · Western Mindanao State University · [GitHub](https://github.com/Rhaiza726)
